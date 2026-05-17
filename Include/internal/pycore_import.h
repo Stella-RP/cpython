@@ -82,9 +82,14 @@ extern PyObject * _PyImport_GetImportlibExternalLoader(
 extern PyObject * _PyImport_BlessMyLoader(
         PyInterpreterState *interp,
         PyObject *module_globals);
-extern PyObject * _PyImport_ImportlibModuleRepr(
-        PyInterpreterState *interp,
-        PyObject *module);
+extern PyObject* _PyImport_ImportlibModuleRepr(
+    PyInterpreterState* interp,
+    PyObject* module);
+
+extern PyObject* _PyImport_FindAndLoad(
+    PyThreadState* tstate,
+    PyObject* name
+);
 
 
 extern PyStatus _PyImport_Init(void);

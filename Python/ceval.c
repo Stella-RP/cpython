@@ -3150,11 +3150,11 @@ _PyEval_ImportName(PyThreadState *tstate, _PyInterpreterFrame *frame,
     return res;
 }
 
-PyObject *
-_PyEval_ImportFrom(PyThreadState *tstate, PyObject *v, PyObject *name)
+PyObject*
+_PyEval_ImportFrom(PyThreadState* tstate, PyObject* v, PyObject* name)
 {
-    PyObject *x;
-    PyObject *fullmodname, *mod_name, *origin, *mod_name_or_unknown, *errmsg, *spec;
+    PyObject* x;
+    PyObject* fullmodname, * mod_name, * origin, * mod_name_or_unknown, * errmsg, * spec;
 
     if (PyObject_GetOptionalAttr(v, name, &x) != 0) {
         return x;
@@ -3175,20 +3175,29 @@ _PyEval_ImportFrom(PyThreadState *tstate, PyObject *v, PyObject *name)
         return NULL;
     }
     x = PyImport_GetModule(fullmodname);
-    Py_DECREF(fullmodname);
     if (x == NULL && !_PyErr_Occurred(tstate)) {
-        goto error;
+        x = _PyImport_FindAndLoad(
+            tstate,
+            fullmodname);
+
+        if (x == NULL) {
+            Py_DECREF(fullmodname);
+            goto error;
+        }
     }
+
+    Py_DECREF(fullmodname);
     Py_DECREF(mod_name);
     return x;
 
- error:
+error:
     if (mod_name == NULL) {
         mod_name_or_unknown = PyUnicode_FromString("<unknown module name>");
         if (mod_name_or_unknown == NULL) {
             return NULL;
         }
-    } else {
+    }
+    else {
         mod_name_or_unknown = mod_name;
     }
     // mod_name is no longer an owned reference
@@ -3217,7 +3226,7 @@ _PyEval_ImportFrom(PyThreadState *tstate, PyObject *v, PyObject *name)
     }
     int is_possibly_shadowing_stdlib = 0;
     if (is_possibly_shadowing) {
-        PyObject *stdlib_modules;
+        PyObject* stdlib_modules;
         if (_PySys_GetOptionalAttrString("stdlib_module_names", &stdlib_modules) < 0) {
             goto done;
         }
