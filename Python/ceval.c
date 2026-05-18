@@ -3175,18 +3175,22 @@ _PyEval_ImportFrom(PyThreadState* tstate, PyObject* v, PyObject* name)
         return NULL;
     }
     x = PyImport_GetModule(fullmodname);
-    if (x == NULL && !_PyErr_Occurred(tstate)) {
+
+    if (x == NULL) {
+        //printf("_PyImport_FindAndLoad fullmodname: %s", PyUnicode_AsUTF8(fullmodname));
         x = _PyImport_FindAndLoad(
             tstate,
             fullmodname);
-
-        if (x == NULL) {
-            Py_DECREF(fullmodname);
-            goto error;
-        }
     }
 
     Py_DECREF(fullmodname);
+
+    if (x == NULL && !_PyErr_Occurred(tstate)) {
+
+        goto error;
+        
+    }
+
     Py_DECREF(mod_name);
     return x;
 

@@ -12,10 +12,8 @@ set CONFIG=Release
 set PLATFORM=x64
 
 REM MSVC or ClangCL
-set TOOLSET=ClangCL
+set TOOLSET=MSVC
 
-REM LLVM version if custom install used
-REM set LLVM_VERSION=18
 
 REM Optional
 set WITH_COMPUTED_GOTOS=true
@@ -40,6 +38,7 @@ rmdir /s /q PCbuild\amd64 2>nul
 rmdir /s /q PCbuild\win32 2>nul
 rmdir /s /q PCbuild\obj 2>nul
 rmdir /s /q PCbuild\tcltk64 2>nul
+rmdir /s /q externals
 
 REM =========================================================
 REM EXTERNALS
@@ -48,11 +47,9 @@ REM =========================================================
 echo.
 echo ==== GET EXTERNALS ====
 
-call PCbuild\get_externals.bat
+call PCbuild\get_externals.bat --openssl-src --tkinter-src --no-openssl --no-tkinter -c
 if errorlevel 1 goto :error
 
-call Tools\msi\get_externals.bat
-if errorlevel 1 goto :error
 
 REM =========================================================
 REM BUILD
@@ -61,7 +58,8 @@ REM =========================================================
 echo.
 echo ==== BUILD ====
 
-call PCbuild\build.bat -p %PLATFORM% -c %CONFIG% --disable-gil --pgo -m -v "/p:PlatformToolset=%TOOLSET%" "/p:WITH_COMPUTED_GOTOS=%WITH_COMPUTED_GOTOS%" "/p:UsePymallocHugepages=%UsePymallocHugepages%"
+call PCbuild\build.bat -p x64 -c Release --disable-gil -e --pgo "/p:WITH_COMPUTED_GOTOS=true" "/p:UsePymallocHugepages=true"
+@REM call PCbuild\build.bat -p %PLATFORM% -c %CONFIG% --disable-gil --pgo "/p:PlatformToolset=%TOOLSET%" "/p:WITH_COMPUTED_GOTOS=%WITH_COMPUTED_GOTOS%" "/p:UsePymallocHugepages=%UsePymallocHugepages%"
 if errorlevel 1 goto :error
 
 REM =========================================================
@@ -71,7 +69,7 @@ REM =========================================================
 echo.
 echo ==== TEST ====
 
-call PCbuild\rt.bat -q
+call PCbuild\rt.bat -q --disable-gil -p %PLATFORM% -c %CONFIG%
 if errorlevel 1 goto :error
 
 REM =========================================================
