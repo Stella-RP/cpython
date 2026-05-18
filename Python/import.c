@@ -3770,8 +3770,8 @@ import_find_and_load(PyThreadState *tstate, PyObject *abs_name)
         PyDTrace_IMPORT_FIND_LOAD_START(PyUnicode_AsUTF8(abs_name));
 
     mod = PyObject_CallMethodObjArgs(IMPORTLIB(interp), &_Py_ID(_find_and_load),
-        abs_name, IMPORT_FUNC(interp), NULL); // тут Python Di
-
+        abs_name, IMPORT_FUNC(interp), NULL); /* тут Python Di */
+    
     if (PyDTrace_IMPORT_FIND_LOAD_DONE_ENABLED())
         PyDTrace_IMPORT_FIND_LOAD_DONE(PyUnicode_AsUTF8(abs_name),
                                        mod != NULL);
@@ -3808,11 +3808,11 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
                                  PyObject *locals, PyObject *fromlist,
                                  int level)
 {
-    //printf("\n========== IMPORT START ==========\n");
+    /* printf("\n========== IMPORT START ==========\n"); */
 
     PyThreadState *tstate = _PyThreadState_GET();
 
-    //printf("[1] thread state acquired\n");
+    /* printf("[1] thread state acquired\n"); */
 
     PyObject *abs_name = NULL;
     PyObject *final_mod = NULL;
@@ -3823,24 +3823,24 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
 
     int has_from;
 
-    //printf("[2] args:\n");
+    /* printf("[2] args:\n"); */
     const char* name_name = "";
     if (name && PyUnicode_Check(name)) {
         name_name = PyUnicode_AsUTF8(name);
-        //printf("    name      = %s\n", name_name);
+        /* printf("    name      = %s\n", name_name); */
     }
 
-    //printf("    level     = %d\n", level);
+    /* printf("    level     = %d\n", level); */
 
     if (name == NULL) {
-        //printf("[ERROR] name == NULL\n");
+        /* printf("[ERROR] name == NULL\n"); */
 
         _PyErr_SetString(tstate, PyExc_ValueError, "Empty module name");
         goto error;
     }
 
     if (!PyUnicode_Check(name)) {
-        //printf("[ERROR] name is not unicode\n");
+        /* printf("[ERROR] name is not unicode\n"); */
 
         _PyErr_SetString(tstate, PyExc_TypeError,
                          "module name must be a string");
@@ -3848,33 +3848,33 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
     }
 
     if (level < 0) {
-        //printf("[ERROR] invalid level\n");
+        /* printf("[ERROR] invalid level\n"); */
 
         _PyErr_SetString(tstate, PyExc_ValueError,
                          "level must be >= 0");
         goto error;
     }
 
-    //printf("[3] resolving module name\n");
+    /* printf("[3] resolving module name\n"); */
 
     if (level > 0) {
 
-        //printf("    relative import\n");
+        /* printf("    relative import\n"); */
 
         abs_name = resolve_name(tstate, name, globals, level);
 
         if (abs_name == NULL) {
-            //printf("[ERROR] resolve_name failed\n");
+            /* printf("[ERROR] resolve_name failed\n"); */
             goto error;
         }
     }
     else {
 
-        //printf("    absolute import\n");
+        /* printf("    absolute import\n"); */
 
         if (PyUnicode_GET_LENGTH(name) == 0) {
 
-            //printf("[ERROR] empty module name\n");
+            /* printf("[ERROR] empty module name\n"); */
 
             _PyErr_SetString(tstate,
                              PyExc_ValueError,
@@ -3888,64 +3888,64 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
 
     const char* name_abs_name = PyUnicode_AsUTF8(abs_name);
 
-    //printf("[4] abs_name = %s\n", name_abs_name);
+    /* printf("[4] abs_name = %s\n", name_abs_name); */
 
-    //printf("[5] checking sys.modules cache\n");
+    /* printf("[5] checking sys.modules cache\n"); */
 
     mod = import_get_module(tstate, abs_name);
 
     if (mod == NULL) {
-        //printf("    cache miss\n");
+        /* printf("    cache miss\n"); */
     }
     else if (mod == Py_None) {
-        //printf("    cache returned Py_None\n");
+        /* printf("    cache returned Py_None\n"); */
     }
     else {
-        //printf("    cache hit\n");
+        /* printf("    cache hit\n"); */
     }
 
     if (mod == NULL && _PyErr_Occurred(tstate)) {
 
-        //printf("[ERROR] import_get_module failed\n");
+        /* printf("[ERROR] import_get_module failed\n"); */
 
         goto error;
     }
 
     if (mod != NULL && mod != Py_None) {
 
-        //printf("[6] module already loaded\n");
+        /* printf("[6] module already loaded\n"); */
 
         if (import_ensure_initialized(
                 tstate->interp,
                 mod,
                 abs_name) < 0) {
 
-            //printf("[ERROR] import_ensure_initialized failed\n");
+            /* printf("[ERROR] import_ensure_initialized failed\n"); */
 
             goto error;
         }
 
-        //printf("[7] verifying module still exists in sys.modules\n");
+        /* printf("[7] verifying module still exists in sys.modules\n");  */
 
         PyObject *mod_check =
             import_get_module(tstate, abs_name);
 
         if (mod_check != mod) {
 
-            //printf("    module removed from cache\n");
+            /* printf("    module removed from cache\n"); */
 
             Py_XDECREF(mod_check);
 
             if (_PyErr_Occurred(tstate)) {
 
-                //printf("[ERROR] during recheck\n");
+                /* printf("[ERROR] during recheck\n"); */
 
                 goto error;
             }
 
             Py_DECREF(mod);
 
-            //printf("[8] reloading module\n");
+            /* printf("[8] reloading module\n"); */
 
             mod = import_find_and_load(
                     tstate,
@@ -3953,43 +3953,43 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
 
             if (mod == NULL) {
 
-                //printf("[ERROR] reload failed\n");
+                /* printf("[ERROR] reload failed\n"); */
 
                 goto error;
             }
         }
         else {
 
-            //printf("    module still valid\n");
+            /* printf("    module still valid\n"); */
 
             Py_DECREF(mod_check);
         }
     }
     else {
 
-        //printf("[6] loading module from filesystem/importlib\n");
+        /* printf("[6] loading module from filesystem/importlib\n"); */
 
         Py_XDECREF(mod);
 
-        //printf("[6.1]");
+        /* printf("[6.1]"); */
 
         mod = import_find_and_load(
                 tstate,
                 abs_name);
 
-        //printf("[6.2]");
+        /* printf("[6.2]"); */
         
         if (mod == NULL) {
 
-            //printf("[ERROR] import_find_and_load failed\n");
+            /* printf("[ERROR] import_find_and_load failed\n"); */
 
             goto error;
         }
 
-        //printf("    module loaded successfully\n");
+        /* printf("    module loaded successfully\n"); */
     }
 
-    //printf("[9] checking fromlist\n");
+    /* printf("[9] checking fromlist\n"); */
 
     has_from = 0;
 
@@ -3997,11 +3997,11 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
 
         has_from = PyObject_IsTrue(fromlist);
 
-        //printf("    has_from = %d\n", has_from);
+        /* printf("    has_from = %d\n", has_from); */
 
         if (has_from < 0) {
 
-            //printf("[ERROR] PyObject_IsTrue failed\n");
+            /* printf("[ERROR] PyObject_IsTrue failed\n"); */
 
             goto error;
         }
@@ -4009,7 +4009,7 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
 
     if (!has_from) {
 
-        //printf("[10] normal import path\n");
+        /* printf("[10] normal import path\n"); */
 
         Py_ssize_t len = PyUnicode_GET_LENGTH(name);
 
@@ -4026,21 +4026,21 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
 
             if (dot == -2) {
 
-                //printf("[ERROR] PyUnicode_FindChar failed\n");
+                /* printf("[ERROR] PyUnicode_FindChar failed\n"); */
 
                 goto error;
             }
 
             if (dot == -1) {
 
-                //printf("    simple module import\n");
+                /* printf("    simple module import\n"); */
 
                 final_mod = Py_NewRef(mod);
 
-                goto error; // что ето????
+                goto error; /*  что ето????  */
             }
 
-            //printf("    dotted import detected\n");
+            /* printf("    dotted import detected\n"); */
 
             if (level == 0) {
 
@@ -4049,12 +4049,12 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
 
                 if (front == NULL) {
 
-                    //printf("[ERROR] front substring failed\n");
+                    /* printf("[ERROR] front substring failed\n"); */
 
                     goto error;
                 }
 
-                //printf("    importing top-level package: %s\n", PyUnicode_AsUTF8(front));
+                /* printf("    importing top-level package: %s\n", PyUnicode_AsUTF8(front));  */
 
                 final_mod =
                     PyImport_ImportModuleLevelObject(
@@ -4068,7 +4068,7 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
             }
             else {
 
-                //printf("    relative dotted import\n");
+                /* printf("    relative dotted import\n");  */
 
                 Py_ssize_t cut_off = len - dot;
 
@@ -4083,12 +4083,12 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
 
                 if (to_return == NULL) {
 
-                    //printf("[ERROR] to_return substring failed\n");
+                    /* printf("[ERROR] to_return substring failed\n");  */
 
                     goto error;
                 }
 
-                //printf("    returning module: %s\n", PyUnicode_AsUTF8(to_return));
+                /* printf("    returning module: %s\n", PyUnicode_AsUTF8(to_return));  */
 
                 final_mod =
                     import_get_module(
@@ -4097,7 +4097,7 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
 
                 if (final_mod == NULL) {
 
-                    //printf("[ERROR] module missing in sys.modules\n");
+                    /* printf("[ERROR] module missing in sys.modules\n");  */
 
                     if (!_PyErr_Occurred(tstate)) {
 
@@ -4118,14 +4118,14 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
         }
         else {
 
-            //printf("    fallback return mod\n");
+            /* printf("    fallback return mod\n");  */
 
             final_mod = Py_NewRef(mod);
         }
     }
     else {
 
-        //printf("[10] fromlist import path\n");
+        /* printf("[10] fromlist import path\n");  */
 
         int has_path =
             PyObject_HasAttrWithError(
@@ -4134,14 +4134,14 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
 
         if (has_path < 0) {
 
-            //printf("[ERROR] __path__ check failed\n");
+            /* printf("[ERROR] __path__ check failed\n");  */
 
             goto error;
         }
 
         if (has_path) {
 
-            //printf("    package detected\n");
+            /* printf("    package detected\n");  */
 
             final_mod =
                 PyObject_CallMethodObjArgs(
@@ -4154,21 +4154,21 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
         }
         else {
 
-            //printf("    regular module\n");
+            /* printf("    regular module\n");  */
 
             final_mod = Py_NewRef(mod);
         }
     }
 
-    //printf("[11] import completed successfully\n");
+    /* printf("[11] import completed successfully\n");  */
 
 error:
 
     if (final_mod == NULL) {
-        //printf("[FINAL] import failed\n");
+        /* printf("[FINAL] import failed\n");  */
     }
     else {
-        //printf("[FINAL] import success\n");
+        /* printf("[FINAL] import success\n");  */
     }
 
     Py_XDECREF(abs_name);
@@ -4179,7 +4179,7 @@ error:
         remove_importlib_frames(tstate);
     }
 
-    //printf("=========== IMPORT END ===========\n\n");
+    /* printf("=========== IMPORT END ===========\n\n");  */
 
     return final_mod;
 }
@@ -4236,7 +4236,7 @@ PyImport_ReloadModule(PyObject *m)
 PyObject *
 PyImport_Import(PyObject *module_name)
 {
-    //printf("PyImport_Import\n");
+    /* printf("PyImport_Import\n"); */
     PyThreadState *tstate = _PyThreadState_GET();
     PyObject *globals = NULL;
     PyObject *import = NULL;
