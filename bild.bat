@@ -29,8 +29,6 @@ REM =========================================================
 echo.
 echo ==== CLEAN ====
 
-call PCbuild\clean.bat
-if errorlevel 1 goto :error
 
 rmdir /s /q externals 2>nul
 
@@ -39,6 +37,9 @@ rmdir /s /q PCbuild\win32 2>nul
 rmdir /s /q PCbuild\obj 2>nul
 rmdir /s /q PCbuild\tcltk64 2>nul
 rmdir /s /q externals
+
+call PCbuild\clean.bat
+if errorlevel 1 goto :error
 
 REM =========================================================
 REM EXTERNALS
@@ -58,8 +59,9 @@ REM =========================================================
 echo.
 echo ==== BUILD ====
 
-call PCbuild\build.bat -p x64 -c Release --disable-gil -e --pgo "/p:WITH_COMPUTED_GOTOS=true" "/p:UsePymallocHugepages=true"
-@REM call PCbuild\build.bat -p %PLATFORM% -c %CONFIG% --disable-gil --pgo "/p:PlatformToolset=%TOOLSET%" "/p:WITH_COMPUTED_GOTOS=%WITH_COMPUTED_GOTOS%" "/p:UsePymallocHugepages=%UsePymallocHugepages%"
+call PCbuild\build.bat -p %PLATFORM% -c %CONFIG% --disable-gil --pgo
+@REM  -e --pgo "/p:PlatformToolset=%TOOLSET%" "/p:WITH_COMPUTED_GOTOS=%WITH_COMPUTED_GOTOS%" "/p:UsePymallocHugepages=%UsePymallocHugepages%"
+@REM call PCbuild\build.bat -p x64 -c Release --disable-gil -e --pgo "/p:WITH_COMPUTED_GOTOS=true" "/p:UsePymallocHugepages=true"
 if errorlevel 1 goto :error
 
 REM =========================================================
